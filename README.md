@@ -25,3 +25,9 @@ Build the database and run the tests (no network or credentials needed):
 ```bash
 python transform.py
 ```
+
+Email new alerts (prints the email instead if SMTP settings aren't set):
+
+```bash
+python alerts.py --dry-run
+```

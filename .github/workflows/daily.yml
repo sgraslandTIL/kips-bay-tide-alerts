@@ -1,0 +1,66 @@
+name: Daily alerts
+
+# Pulls the wind forecast and the last 48 hours of observed data, rebuilds the
+# database, runs the tests, and emails any new alerts. Alerts are only sent if
+# every test passes (each step stops the job if it fails).
+on:
+  schedule:
+    # Cron times are UTC. 11:23 UTC = 6:23 AM New York in winter (EST, UTC-5)
+    # and 7:23 AM in summer (EDT, UTC-4). Odd minute: GitHub delays jobs
+    # scheduled on the hour, when most cron jobs run.
+    - cron: "23 11 * * *"
+  workflow_dispatch: {}   # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write         # to commit raw data and the sent-alerts log
+
+# The weekly and daily jobs both commit to main; never run them at the same time.
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Pull wind forecast and observed data
+        id: extract
+        run: python extract.py daily
+
+      - name: Build database and run tests
+        run: python transform.py
+
+      - name: Email new alerts
+        # Secrets are set in Settings > Secrets and variables > Actions.
+        # If they're missing, alerts.py prints the email and sends nothing.
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: python alerts.py
+
+      - name: Commit raw data and alert log
+        # Runs even if a step above failed, so raw files already pulled are kept.
+        if: always() && steps.extract.outcome != 'skipped'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Daily pull $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main
+          git push

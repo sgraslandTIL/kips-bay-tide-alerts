@@ -1,0 +1,52 @@
+name: Weekly tide predictions
+
+# Pulls the next 14 days of high and low tide predictions, then rebuilds and
+# tests, so a bad pull shows up straight away. Sends no alerts: the daily job
+# does that.
+on:
+  schedule:
+    # Cron times are UTC. Mondays 10:47 UTC = 5:47 AM New York in winter
+    # (EST, UTC-5), 6:47 AM in summer (EDT, UTC-4): before the daily job, so
+    # Monday's alerts use the fresh predictions.
+    - cron: "47 10 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Pull tide predictions
+        id: extract
+        run: python extract.py weekly
+
+      - name: Build database and run tests
+        run: python transform.py
+
+      - name: Commit raw data
+        if: always() && steps.extract.outcome != 'skipped'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Weekly predictions pull $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main
+          git push

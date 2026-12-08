@@ -29,3 +29,10 @@ wind:
   # Dec 6) came with east-southeast wind, blowing in through the harbor mouth.
   onshore_directions: [NNE, NE, ENE, E, ESE, SE]
   offshore_directions: [W, WNW, NW, NNW]
+
+alerts:
+  # Email about a flagged tide once it is this many days away or closer.
+  # The daily job runs every morning, so each tide gets one heads-up when it
+  # enters the window, and wind-adjusted flags (which need the 6-day forecast)
+  # still arrive in time.
+  lead_days: 3

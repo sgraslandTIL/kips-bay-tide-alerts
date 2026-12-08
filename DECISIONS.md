@@ -71,3 +71,16 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 35 | Each test is a SQL query that returns the rows that break a rule. `transform.py` fails if any test returns rows. Checked by breaking a copy of the database five ways; all five were caught. | Tests are easy to read and add: one file per rule. | — |
 | 36 | Heights in alert reasons show two decimals. | One decimal showed -0.013 ft as "-0.0 ft". | — |
 | 37 | Onshore wind now includes ESE and SE, as well as NNE to E. The beach threshold stays at 0 ft. | The biggest push in the first data (+2.2 ft on Dec 6) came with ESE wind. Southeast wind blows in through the harbor mouth. | Observed gaps show SE wind doesn't raise water here. |
+
+## Stage 5: alerts and schedule
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 38 | Alert key: flag + tide time in UTC (for example `low_tide|2026-12-22T18:39Z`). Sent keys go in `data/alerts/sent.csv`, which the workflow commits back to the repo. | A rerun, or the next day's run, skips anything already sent. If wind later turns a quiet tide into a high-water tide, that's a new key, so it does get sent. | — |
+| 39 | Keys are recorded only after the email is sent. | A failed send is retried the next day. The trade-off: if the send works but the commit fails, the alert is sent twice. A duplicate is better than a missed alert. | — |
+| 40 | Alerts go out once a tide is 3 days away or closer (`alerts.lead_days`). | Enough notice to plan, and within the forecast range, so wind-adjusted flags can still trigger. | People want more notice for beach lows. |
+| 41 | One email per run lists every new alert, with recipients in Bcc. | Fewer emails, and people on the list don't see each other's addresses. | — |
+| 42 | If no SMTP settings exist, `alerts.py` prints the email and records nothing. | Everything after raw runs from a clean clone with no credentials. | — |
+| 43 | Schedule (UTC): daily at 11:23 (6:23 AM EST / 7:23 AM EDT); weekly on Mondays at 10:47, before the daily run. Both share a concurrency group, so they never commit at the same time. | GitHub cron is UTC-only. Odd minutes avoid GitHub's on-the-hour delays. | — |
+| 44 | The commit step runs even if a later step fails. | Raw files already pulled are kept. Alerts still only send when every test passes. | — |
+| 45 | Recipient addresses (`ALERT_TO`) are a secret, not config. | The repo is public; subscribers' email addresses shouldn't be. | — |
