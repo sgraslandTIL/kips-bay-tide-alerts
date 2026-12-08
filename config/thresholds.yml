@@ -25,5 +25,7 @@ wind:
   speed_mph: 20
   lookback_hours: 12
   min_hours: 6
-  onshore_directions: [NNE, NE, ENE, E]
+  # ESE and SE added after Stage 4: the biggest push in the first data (+2.2 ft,
+  # Dec 6) came with east-southeast wind, blowing in through the harbor mouth.
+  onshore_directions: [NNE, NE, ENE, E, ESE, SE]
   offshore_directions: [W, WNW, NW, NNW]

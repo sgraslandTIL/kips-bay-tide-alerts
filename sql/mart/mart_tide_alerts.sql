@@ -78,7 +78,7 @@ select
             'Predicted high tide of %.2f ft is above %.1f ft, about the level where minor flooding starts at The Battery.',
             height_ft, high_extreme_ft)
         when tide_type = 'high' and trigger = 'height_and_wind' then printf(
-            'Predicted high tide of %.2f ft, with %d of the %d hours before it forecast to have east or northeast wind of %d mph or more. That wind can push water above the prediction.',
+            'Predicted high tide of %.2f ft, with %d of the %d hours before it forecast to have northeast to southeast wind of %d mph or more. That wind can push water above the prediction.',
             height_ft, onshore_hours, wind_lookback_hours, wind_speed_mph)
         when tide_type = 'low' and trigger = 'height' then printf(
             'Predicted low tide of %.2f ft is below %.1f ft, low enough to uncover the beach.',

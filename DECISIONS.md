@@ -70,3 +70,4 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 34 | "Upcoming" and "past 7 days" are measured from the latest pull time, not the clock. | Rebuilding from the same raw files always gives the same tables, which makes testing possible. | — |
 | 35 | Each test is a SQL query that returns the rows that break a rule. `transform.py` fails if any test returns rows. Checked by breaking a copy of the database five ways; all five were caught. | Tests are easy to read and add: one file per rule. | — |
 | 36 | Heights in alert reasons show two decimals. | One decimal showed -0.013 ft as "-0.0 ft". | — |
+| 37 | Onshore wind now includes ESE and SE, as well as NNE to E. The beach threshold stays at 0 ft. | The biggest push in the first data (+2.2 ft on Dec 6) came with ESE wind. Southeast wind blows in through the harbor mouth. | Observed gaps show SE wind doesn't raise water here. |
