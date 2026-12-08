@@ -21,7 +21,7 @@ Each design decision, why it was made, and what would change it. Newest at the b
 
 | # | Decision | Why | Revisit if |
 |---|---|---|---|
-| 11 | Observed wind comes from Robbins Reef (8530973), not The Battery. _Proposed, waiting for my call._ | The Battery has no wind sensor (checked its sensor list; every wind request errors). Robbins Reef is the nearest station with wind, about 7 mi SW, in the same upper harbor as The Battery's water-level gauge. The alternative is Kings Point (8516945), about 12 mi NE on Long Island Sound. | Robbins Reef wind goes offline, or Kings Point explains the water-level gap better. |
+| 11 | Observed wind comes from Robbins Reef (8530973), not The Battery. Accepted. | The Battery has no wind sensor (checked its sensor list; every wind request errors). Robbins Reef is the nearest station with wind, about 7 mi SW, in the same upper harbor as The Battery's water-level gauge. The alternative is Kings Point (8516945), about 12 mi NE on Long Island Sound. | Robbins Reef wind goes offline, or Kings Point explains the water-level gap better. |
 | 12 | Network: a personal cloud environment, "Tide alerts (NOAA and NWS)", allows only `api.tidesandcurrents.noaa.gov` and `api.weather.gov`. | The default environment blocked both hosts. | — |
 | 13 | NOAA can answer HTTP 200 with an `{"error": ...}` body, so the scripts check for it and stop. | This is how the missing Battery wind showed up. A silent empty file would have hidden it. | — |
 | 14 | The NWS forecast point is confirmed: Waterside Plaza and the CLAUDE.md point are both in NWS grid cell OKX 34,43. | Checked with `/points` for both coordinates. | — |

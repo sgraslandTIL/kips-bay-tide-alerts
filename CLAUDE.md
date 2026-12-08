@@ -29,8 +29,9 @@ Verify each of these against the live docs before writing code. Don't trust this
 - API: NOAA CO-OPS data API (`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter`), `product=predictions`, `datum=MLLW`, `units=english`, `time_zone=lst_ldt`. No API key needed. Set the `application` parameter to the repo name.
 
 ### Observed water level and wind
-- Station: The Battery, NY (NOAA 8518750). It's the reference station for much of the harbor and reports observed water level and wind.
-- Products: `water_level`, `wind`. Use these to compare what happened with what was predicted (the gap is the wind and weather effect).
+- Water level station: The Battery, NY (NOAA 8518750). It's the reference station for much of the harbor.
+- Wind station: Robbins Reef, NJ (NOAA 8530973), about 7 miles southwest in the upper harbor. The Battery has no wind sensor (found in Stage 2).
+- Products: `water_level` (The Battery), `wind` (Robbins Reef). Use these to compare what happened with what was predicted (the gap is the wind and weather effect).
 - Note the distance: The Battery is about 4 miles south of Kips Bay. Say so in the README.
 
 ### Wind forecast
