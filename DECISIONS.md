@@ -33,3 +33,17 @@ Each design decision, why it was made, and what would change it. Newest at the b
 - **Wind (Robbins Reef):** 240 rows, one every 6 minutes. `s` is speed and `g` is gust, both in KNOTS (multiply by 1.15078 for mph). `d` is direction in degrees, `dr` is the compass text, `f` holds flags.
 - **NWS hourly forecast:** 156 hourly periods (6.5 days). `startTime` carries its UTC offset (`-05:00`). Every `windSpeed` in this pull is `"N mph"`; the `"10 to 15 mph"` range form did not appear, but the Stage 4 parser must handle both (it shows up in other NWS forecasts). `windDirection` is compass text (this pull shows 7 of the 16 points). `windGust` is always null in the hourly forecast.
 - **NOAA flood levels for The Battery:** NWS minor 10.49, moderate 11.74, major 13.24. These look like they're on the station datum (STND), where MLLW is 3.29. If so, minor flooding is about 7.2 ft MLLW. Confirm in Stage 4 before using it.
+
+## Stage 3: extract
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 15 | NOAA requests ask for times in GMT (UTC), not `lst_ldt` as CLAUDE.md said. Staging converts to New York time. | Local time repeats an hour each November when the clocks go back, so 6-minute readings in that hour would be ambiguous. UTC never repeats. | — |
+| 16 | `extract.py` has two jobs. `weekly` pulls 14 days of high/low predictions for East 41st Street. `daily` pulls the NWS forecast plus 48 hours of Battery water level, Battery 6-minute predictions, and Robbins Reef wind. | Matches the schedule in CLAUDE.md. The predictions are fixed, but the forecast and observations change daily. | — |
+| 17 | The daily job looks back 48 hours, not 24. | Each day's pull overlaps the previous one, so one failed run leaves no gap. Staging removes the overlap by deduplicating. | Pulls get too large (they're about 40 KB each). |
+| 18 | The daily job also pulls The Battery's own predictions, every 6 minutes. | "Predicted vs observed" must compare the same station. East 41st Street predictions are for a different place and are highs and lows only. | — |
+| 19 | Every pull adds a row to `data/raw/pulls.csv`: pull time, source, station, file, requested window (UTC), and URL. | Raw files stay byte-for-byte, but staging still knows what was asked for, so it can test that every row is inside the window. | — |
+| 20 | Run times are rounded down to a 6-minute mark. | NOAA's 6-minute data sits on :00, :06, :12 and so on. Without rounding, a window starting at 20:01 got a 20:00 reading back, just outside the window. | — |
+| 21 | Each request is retried once, after 5 seconds, only for temporary failures (5xx, timeout, dropped connection). If any pull fails, the others still run, and the script then exits non-zero. | NWS returns occasional 500s. A failed run must show as failed in GitHub Actions, not pass silently. | Failures become common. |
+| 22 | The NWS `/points` lookup runs on every daily pull (one extra request a day), and is saved. | NWS can remap grid cells, and the saved response records which cell each forecast came from. | — |
+| 23 | The Stage 2 test pulls moved to `explore/samples/`. | They were requested in local time, so mixing them with UTC pulls in `data/raw/` would confuse staging. | — |

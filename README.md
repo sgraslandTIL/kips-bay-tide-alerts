@@ -12,3 +12,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then fill in values
 ```
+
+Pull raw data (makes 6 requests in total):
+
+```bash
+python extract.py weekly   # tide predictions, next 14 days
+python extract.py daily    # wind forecast + last 48 hours observed
+```

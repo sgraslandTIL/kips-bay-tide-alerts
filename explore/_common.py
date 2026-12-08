@@ -37,10 +37,10 @@ def noaa(params):
 
 
 def save_raw(source, name, response):
-    """Write the response body byte-for-byte to data/raw/<source>/,
+    """Write the response body byte-for-byte to explore/samples/<source>/,
     with the UTC pull time in the file name so pulls never overwrite."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    folder = ROOT / "data" / "raw" / source
+    folder = ROOT / "explore" / "samples" / source
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{name}_{stamp}.json"
     path.write_bytes(response.content)

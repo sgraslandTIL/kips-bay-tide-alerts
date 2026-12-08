@@ -10,3 +10,14 @@ location:
   name: Waterside Plaza
   latitude: 40.737
   longitude: -73.973
+
+# NOAA stations. See DECISIONS.md for why each one was chosen.
+stations:
+  tide_predictions: "8518695"   # East 41st Street Pier (subordinate to The Battery)
+  water_level: "8518750"        # The Battery, about 4 mi south
+  wind: "8530973"               # Robbins Reef, about 7 mi southwest
+
+# How much data each pull asks for.
+windows:
+  prediction_days: 14   # weekly job: high/low predictions this far ahead
+  observed_hours: 48    # daily job: look back this far (overlaps the previous day on purpose)
