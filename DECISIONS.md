@@ -16,3 +16,20 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 8 | I create the GitHub repo myself, as public. | Claude's session isn't allowed to create repos in my account. CLAUDE.md asks for a public repo. | — |
 | 9 | DuckDB 2.0: read results with `.fetchall()`. `fetchone()` on a relation was removed, and `con.execute(...).fetchone()` leaves an unfinished result that blocks the connection. | Found while testing setup. Older tutorials, and my application repo, use the old forms. | — |
 | 10 | The contact for API requests is the repo URL, kept in `config/settings.yml`, not `.env`. | It's public, not a secret. Keeping it in config means a clean clone runs with no `.env` at all. | NWS asks for an email instead. |
+
+## Stage 2: test the APIs
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 11 | Observed wind comes from Robbins Reef (8530973), not The Battery. _Proposed, waiting for my call._ | The Battery has no wind sensor (checked its sensor list; every wind request errors). Robbins Reef is the nearest station with wind, about 7 mi SW, in the same upper harbor as The Battery's water-level gauge. The alternative is Kings Point (8516945), about 12 mi NE on Long Island Sound. | Robbins Reef wind goes offline, or Kings Point explains the water-level gap better. |
+| 12 | Network: a personal cloud environment, "Tide alerts (NOAA and NWS)", allows only `api.tidesandcurrents.noaa.gov` and `api.weather.gov`. | The default environment blocked both hosts. | — |
+| 13 | NOAA can answer HTTP 200 with an `{"error": ...}` body, so the scripts check for it and stop. | This is how the missing Battery wind showed up. A silent empty file would have hidden it. | — |
+| 14 | The NWS forecast point is confirmed: Waterside Plaza and the CLAUDE.md point are both in NWS grid cell OKX 34,43. | Checked with `/points` for both coordinates. | — |
+
+### What the raw data looks like (one pull, 2026-12-08)
+
+- **Tide predictions (8518695):** 58 rows over 14 days, each with `t` (local time text, `YYYY-MM-DD HH:MM`), `v` (feet above MLLW, as text), and `type` (`H` or `L`). Heights run from -0.53 to 5.23 ft. NOAA confirms this is a subordinate station of The Battery: highs are 0.95 x the Battery height, 63 min later; lows are 1.09 x, 46 min later.
+- **Water level (The Battery):** 240 rows, one every 6 minutes. `v` is the height, `s` is the sigma (spread of the readings), `f` holds four quality flags, and `q` is `p` (preliminary, not yet verified). Three rows have an empty `v` with flags `1,1,1,1`, so staging must handle nulls.
+- **Wind (Robbins Reef):** 240 rows, one every 6 minutes. `s` is speed and `g` is gust, both in KNOTS (multiply by 1.15078 for mph). `d` is direction in degrees, `dr` is the compass text, `f` holds flags.
+- **NWS hourly forecast:** 156 hourly periods (6.5 days). `startTime` carries its UTC offset (`-05:00`). Every `windSpeed` in this pull is `"N mph"`; the `"10 to 15 mph"` range form did not appear, but the parser handles both. `windDirection` is compass text (this pull shows 7 of the 16 points). `windGust` is always null in the hourly forecast.
+- **NOAA flood levels for The Battery:** NWS minor 10.49, moderate 11.74, major 13.24. These look like they're on the station datum (STND), where MLLW is 3.29. If so, minor flooding is about 7.2 ft MLLW. Confirm in Stage 4 before using it.
