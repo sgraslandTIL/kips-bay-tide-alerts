@@ -1,0 +1,14 @@
+# Kips Bay tide and wind alerts
+
+Alerts for unusually high tides, and for low tides that uncover the beach, at Waterside Plaza on the East River in Manhattan. The alerts account for wind, because wind can push the water well above or below the prediction.
+
+Work in progress. The full write-up comes in Stage 6.
+
+## How to run it (so far)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # then fill in values
+```
