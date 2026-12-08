@@ -1,0 +1,29 @@
+# Alert thresholds. Every number the alert logic uses lives here, not in code.
+# Heights are feet above MLLW at East 41st Street Pier (NOAA 8518695),
+# the same units as the tide predictions. Change a value, rerun transform.py.
+
+high:
+  # NWS minor flood level at The Battery is 7.20 ft MLLW (10.49 ft on the
+  # station datum minus 3.29 ft for MLLW). East 41st Street highs run at
+  # 0.95 x The Battery's, so the same tide reads about 6.8 ft here.
+  extreme_ft: 6.8
+  # A lower bar when sustained east/northeast wind is forecast, because that
+  # wind pushes water into the harbor. PLACEHOLDER: about 1.5 ft of push.
+  with_onshore_wind_ft: 5.3
+
+low:
+  # Any low below this uncovers the beach. PLACEHOLDER: 0 ft, a negative tide.
+  # Adjust once we know a height at which the beach is out.
+  beach_ft: 0.0
+  # A higher bar when sustained west/northwest wind is forecast, because that
+  # wind pushes water out ("blowout" lows). PLACEHOLDER.
+  with_offshore_wind_ft: 0.5
+
+wind:
+  # "Sustained" = at least min_hours of the lookback_hours before a tide have
+  # forecast wind from these directions at or above speed_mph.
+  speed_mph: 20
+  lookback_hours: 12
+  min_hours: 6
+  onshore_directions: [NNE, NE, ENE, E]
+  offshore_directions: [W, WNW, NW, NNW]

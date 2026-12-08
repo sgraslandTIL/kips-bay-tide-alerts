@@ -54,3 +54,19 @@ Each design decision, why it was made, and what would change it. Newest at the b
 |---|---|---|---|
 | 24 | The audience widens from me to anyone around Kips Bay. Messages are self-explanatory, and email goes to a list of recipients. | I want it to be convenient for many people, not only me. Replaces decision 1. | — |
 | 25 | Low-tide alerts cover every low, day or night. | People use the beach at all hours. | — |
+
+## Stage 4: shape
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 26 | NOAA flood levels for The Battery use the station datum (STND), not MLLW. NWS minor flooding = 10.49 - 3.29 = **7.20 ft MLLW**. | The docs don't say, and the API ignores a datum setting. NOAA's own minor-flood formula (MHHW + 0.04 x range + 1.7 ft) gives 6.95 ft MLLW, which is 10.24 ft on the station datum. That matches the listed 10.19. | NOAA documents the datum. |
+| 27 | The high-water threshold is 6.8 ft at East 41st Street: The Battery's 7.20 ft x the 0.95 high-tide ratio. | The predictions are for East 41st Street, and NOAA scales Battery highs by 0.95 to get them. | We find a local flood reference for Kips Bay. |
+| 28 | Every threshold lives in `config/thresholds.yml`. `transform.py` flattens it into a one-row `thresholds` table (`high: extreme_ft` becomes `high_extreme_ft`). | No numbers in code. Change the YAML and rerun. | — |
+| 29 | The beach (0.0 ft) and wind-adjusted thresholds (5.3 ft high, 0.5 ft low, 20 mph, 6 of 12 hours) are placeholders. | There's no local data on the beach yet. | Real observations come in. |
+| 30 | All times are stored in UTC (`time_utc`) and are also shown in New York time (`time_local`). Keys always use UTC. | When the clocks go back, two different UTC times both show as 1:30 AM local. Checked in DuckDB. | — |
+| 31 | Dedup keys: `(station, time_utc)` for NOAA tables; `hour_start_utc` for the forecast; the most recent pull wins. | Overlapping pulls repeat the same readings. The newest observation may be verified, and the newest forecast is the most accurate. | — |
+| 32 | Nulls: missing observed water level or wind readings are dropped in staging. Predictions and forecast nulls are kept, so the tests fail loudly. | A sensor gap is normal and says nothing about the water. A missing prediction is a real problem. | — |
+| 33 | Forecast wind speed: "10 to 15 mph" is parsed into a low (10) and a high (15). The rules use the high, so they err toward warning. | Missing a real event is worse than an extra heads-up. | Too many false alarms. |
+| 34 | "Upcoming" and "past 7 days" are measured from the latest pull time, not the clock. | Rebuilding from the same raw files always gives the same tables, which makes testing possible. | — |
+| 35 | Each test is a SQL query that returns the rows that break a rule. `transform.py` fails if any test returns rows. Checked by breaking a copy of the database five ways; all five were caught. | Tests are easy to read and add: one file per rule. | — |
+| 36 | Heights in alert reasons show two decimals. | One decimal showed -0.013 ft as "-0.0 ft". | — |

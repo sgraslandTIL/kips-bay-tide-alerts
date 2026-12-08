@@ -7,3 +7,4 @@ What Claude wrote, and whether I kept, changed, or rejected it.
 | 2026-12-08 | 1 | `.gitignore`, `requirements.txt`, `.env.example`, `DECISIONS.md`, this log, README stub, `CLAUDE.md` with the TUNE choices filled in | Kept | |
 | 2026-12-08 | 2 | `explore/` test scripts (one per source, plus `_common.py`), five raw files, Robbins Reef wind proposal | Kept | Chose Robbins Reef over Kings Point. |
 | 2026-12-08 | 3 | `extract.py` (weekly and daily jobs, `pulls.csv` manifest, one retry), stations and windows in `config/settings.yml`, first real pull | Kept | |
+| 2026-12-08 | 4 | `config/thresholds.yml`, `sql/macros.sql`, 6 staging models, 2 marts, 7 tests, `transform.py` | _pending_ | |

@@ -19,3 +19,9 @@ Pull raw data (makes 6 requests in total):
 python extract.py weekly   # tide predictions, next 14 days
 python extract.py daily    # wind forecast + last 48 hours observed
 ```
+
+Build the database and run the tests (no network or credentials needed):
+
+```bash
+python transform.py
+```
