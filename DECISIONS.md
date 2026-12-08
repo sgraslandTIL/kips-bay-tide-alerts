@@ -14,3 +14,4 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 6 | The `.duckdb` file is gitignored and rebuilt from `data/raw/` on every run. | Raw files are the source of truth, so a full rebuild is cheap at this size. | Raw history grows large enough that a rebuild is slow. |
 | 7 | Location is Waterside Plaza, about 40.737 N, 73.973 W. The forecast point from CLAUDE.md (40.74 N, 73.975 W) is about 300 m away. | I'll confirm in Stage 2 whether both points fall in the same NWS grid cell (about 2.5 km). | They resolve to different grid cells. |
 | 8 | The repo was created as private by necessity, and I switch it to public. | The CLAUDE.md asks for public. | — |
+| 9 | DuckDB 2.0: read results with `.fetchall()`. `fetchone()` on a relation was removed, and `con.execute(...).fetchone()` leaves an unfinished result that blocks the connection. | Found while testing setup. Older tutorials, and my application repo, use the old forms. | — |
