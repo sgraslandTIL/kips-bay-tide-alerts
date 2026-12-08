@@ -1,0 +1,12 @@
+# Non-secret settings shared by every script. Secrets go in .env, not here.
+
+# Sent with every NOAA and NWS request so the agencies can see who is calling.
+# NOAA reads it from the `application` parameter; NWS from the User-Agent header.
+app_name: kips-bay-tide-alerts
+contact: https://github.com/sgraslandTIL/kips-bay-tide-alerts
+
+# Waterside Plaza, East River, Manhattan.
+location:
+  name: Waterside Plaza
+  latitude: 40.737
+  longitude: -73.973
