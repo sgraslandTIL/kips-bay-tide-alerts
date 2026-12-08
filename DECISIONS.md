@@ -91,3 +91,4 @@ Each design decision, why it was made, and what would change it. Newest at the b
 |---|---|---|---|
 | 46 | The data is public domain, confirmed on the agencies' own pages. NOAA CO-OPS asks for attribution; NWS asks that you don't claim the data, imply endorsement, or present modified data as official. The README and alert email credit both and say this isn't an official warning. | CLAUDE.md asks to confirm before publishing. | — |
 | 47 | The session environment also allows `www.weather.gov` and `tidesandcurrents.noaa.gov`, to read those policy pages. | They're the agencies' websites, not the APIs. | — |
+| 48 | SSE and S are not added to the onshore wind list yet. | Two days of data is too little to change a rule on. | A few weeks of `mart_water_level_check` show S wind raising water here. |
