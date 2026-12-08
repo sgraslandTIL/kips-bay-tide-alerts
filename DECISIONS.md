@@ -70,7 +70,7 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 34 | "Upcoming" and "past 7 days" are measured from the latest pull time, not the clock. | Rebuilding from the same raw files always gives the same tables, which makes testing possible. | — |
 | 35 | Each test is a SQL query that returns the rows that break a rule. `transform.py` fails if any test returns rows. Checked by breaking a copy of the database five ways; all five were caught. | Tests are easy to read and add: one file per rule. | — |
 | 36 | Heights in alert reasons show two decimals. | One decimal showed -0.013 ft as "-0.0 ft". | — |
-| 37 | Onshore wind now includes ESE and SE, as well as NNE to E. The beach threshold stays at 0 ft. | The biggest push in the first data (+2.2 ft on Dec 6) came with ESE wind. Southeast wind blows in through the harbor mouth. | Observed gaps show SE wind doesn't raise water here. |
+| 37 | Onshore wind now includes ESE and SE, as well as NNE to E. The beach threshold stays at 0 ft. | The first data showed about +2 ft for 12 hours (Dec 6-7) as the wind swung E, ESE, SE, SSE, then S. **Correction:** I first described the peak as an ESE wind, but that was a daily average. Hour by hour, the peak (+2.28 ft) came with S wind, which isn't counted yet. | Observed gaps show SE wind doesn't raise water here. |
 
 ## Stage 5: alerts and schedule
 
@@ -84,3 +84,10 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 43 | Schedule (UTC): daily at 11:23 (6:23 AM EST / 7:23 AM EDT); weekly on Mondays at 10:47, before the daily run. Both share a concurrency group, so they never commit at the same time. | GitHub cron is UTC-only. Odd minutes avoid GitHub's on-the-hour delays. | — |
 | 44 | The commit step runs even if a later step fails. | Raw files already pulled are kept. Alerts still only send when every test passes. | — |
 | 45 | Recipient addresses (`ALERT_TO`) are a secret, not config. | The repo is public; subscribers' email addresses shouldn't be. | — |
+
+## Stage 6: write-up
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 46 | The data is public domain, confirmed on the agencies' own pages. NOAA CO-OPS asks for attribution; NWS asks that you don't claim the data, imply endorsement, or present modified data as official. The README and alert email credit both and say this isn't an official warning. | CLAUDE.md asks to confirm before publishing. | — |
+| 47 | The session environment also allows `www.weather.gov` and `tidesandcurrents.noaa.gov`, to read those policy pages. | They're the agencies' websites, not the APIs. | — |
