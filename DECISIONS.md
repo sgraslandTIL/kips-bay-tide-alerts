@@ -47,3 +47,10 @@ Each design decision, why it was made, and what would change it. Newest at the b
 | 21 | Each request is retried once, after 5 seconds, only for temporary failures (5xx, timeout, dropped connection). If any pull fails, the others still run, and the script then exits non-zero. | NWS returns occasional 500s. A failed run must show as failed in GitHub Actions, not pass silently. | Failures become common. |
 | 22 | The NWS `/points` lookup runs on every daily pull (one extra request a day), and is saved. | NWS can remap grid cells, and the saved response records which cell each forecast came from. | — |
 | 23 | The Stage 2 test pulls moved to `explore/samples/`. | They were requested in local time, so mixing them with UTC pulls in `data/raw/` would confuse staging. | — |
+
+## Audience change (after Stage 3)
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| 24 | The audience widens from me to anyone around Kips Bay. Messages are self-explanatory, and email goes to a list of recipients. | I want it to be convenient for many people, not only me. Replaces decision 1. | — |
+| 25 | Low-tide alerts cover every low, day or night. | People use the beach at all hours. | — |

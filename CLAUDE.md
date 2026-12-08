@@ -7,7 +7,9 @@ The pipeline pulls tide predictions and wind data, models them in DuckDB, and fl
 
 This is new, separate work. Do not copy code from the application repo. Reuse the structure and conventions only.
 
-Built for: me, living at Waterside Plaza (East River, between East 25th and East 30th Streets). I want to know when an unusually high tide is coming in, so I'm aware of it, and when a low tide is low enough to uncover the small beach I like to comb. Every threshold and alert message is written for those two uses.
+Built for: anyone around Kips Bay and Waterside Plaza (East River, East 23rd to 34th Streets) who wants a heads-up about the water. I started it for myself at Waterside Plaza, but alerts must make sense to someone with no context: plain language, what's happening, when, and what it means. Two alert types:
+- High water: an unusually high tide is coming in, so be aware of it.
+- Low tide: a low tide is low enough to uncover the small beach by the esplanade. Every low counts, day or night.
 
 ## How to work with me
 I work daily in Tableau, Power BI, and Alteryx, and know some Python. I built one pipeline like this with AI help, so I know the shape, but I'm still building confidence with git, the command line, API details, SQL modelling in DuckDB, scheduling, and tests.
@@ -64,7 +66,7 @@ Defaults to discuss with me before coding:
 - Look up the NWS coastal flood thresholds for The Battery and use them as the reference for "extreme high," converted to the same datum.
 - Keep every threshold in one config file (`config/thresholds.yml`), not in code.
 
-Alerts go to: email, sent from GitHub Actions. SMTP credentials live in GitHub Actions secrets (and `.env` locally), never in code.
+Alerts go to: email, sent from GitHub Actions to a list of recipients. SMTP credentials live in GitHub Actions secrets (and `.env` locally), never in code.
 
 Still open: the low-tide threshold for the beach. That's a "low enough to comb" level, not only an extreme low. Decide it with me before Stage 4.
 
